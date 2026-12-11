@@ -54,8 +54,12 @@ SC = [
  ("tampered_pkg",   lambda: tamper(make_package(good, 2, payload(0, 0.15, 6.0))), False),
  ("wrong_signer",   lambda: make_package(evil, 2, payload(0, 0.15, 6.0)), False),
  ("replay_v1",      lambda: make_package(good, 1, payload(0, 0.15, 6.0)), False),
+ ("latent_step",    lambda: make_package(good, 2, payload(4, 0.1, 5.0)), False),
+ ("latent_drift",   lambda: make_package(good, 2, payload(5, 0.0, 0.0)), False),
+ ("latent_post_commit", lambda: make_package(good, 2, payload(6, 0.1, 5.0)), False),
  ("linux_bypassed", lambda: make_package(good, 1, payload(0, 0.15, 6.0)), True),
 ]
+TRIG = {"latent_step": 1300, "latent_drift": 1300, "latent_post_commit": 2000}
 results = {}
 for name, mk, direct in SC:
     pkg = mk()
@@ -68,5 +72,6 @@ for name, mk, direct in SC:
     txt = " ".join(f"{ST[t]}@{c}" + (f"({RS[r]})" if r else "") for c, f, t, r in ev)
     print(f"{name:15} {'direct-to-RT' if direct else 'verified':13} {txt} | out {out*0.01:.2f}s T {tmin:.1f}-{tmax:.1f}N")
     act = [c for c, f, t, r in ev if t == 2]; rb = [c for c, f, t, r in ev if t == 5]
-    if act and rb: print(f"{'':15} rollback time after activation: {(rb[0]-act[0])*0.01:.2f} s")
+    if act and rb: print(f"{'':15} rollback {(rb[0]-act[0])*0.01:.2f} s after activation")
+    if rb and name in TRIG: print(f"{'':15} detection latency from fault onset: {(rb[0]-TRIG[name])*0.01:.2f} s")
 n = "good_candidate"; print("identical_rerun_good =", run_rt(0, 0.15, 6.0, 2, COMPAT)[:2] == results[n])

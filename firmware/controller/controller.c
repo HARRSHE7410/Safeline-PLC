@@ -30,6 +30,14 @@ void ctrl_step(ctrl_t *c, const sensor_t *s, actuator_t *out) {
         out->torque_uNm[0] = out->torque_uNm[2] = (int32_t)c->cfg.torque_max_uNm;
         out->valid = 1; return;
     }
+    if ((c->cfg.variant == 4 && s->seq >= 1300) || (c->cfg.variant == 6 && s->seq >= 2000)) {
+        out->torque_uNm[0] = out->torque_uNm[2] = (int32_t)c->cfg.torque_max_uNm;
+        out->valid = 1; return;
+    }
+    if (c->cfg.variant == 5 && s->seq >= 1300) {
+        double k = 1.0 + 0.002 * (s->seq - 1300); if (k > 3.0) k = 3.0;
+        f1 *= k; f3 *= k;
+    }
     double u1 = pi_axis(c, 0, f1, sp - s->t_mN[0]);
     double u3 = pi_axis(c, 1, f3, sp - s->t_mN[1]);
     out->torque_uNm[0] = (int32_t)(u1 + 0.5);
