@@ -7,7 +7,7 @@ void guard_init(guard_t *g, double tmin, double tmax, double rate, double tq_max
 }
 /* reasons: 1 sensor flags, 2 stale seq, 3 cand invalid, 4 torque range,
             5 torque rate, 6 tension, 7 temperature */
-static int check(const guard_t *g, const sensor_t *s, const actuator_t *c) {
+int guard_check(const guard_t *g, const sensor_t *s, const actuator_t *c) {
     if ((s->flags & 0x1F) != 0x1F) return 1;
     if (g->have_seq && s->seq <= g->last_seq) return 2;
     if (!c->valid) return 3;
@@ -28,7 +28,7 @@ void guard_select(guard_t *g, const sensor_t *s, const actuator_t *trusted,
         g->have_last = 1;
     }
     if (!g->tripped) {
-        int r = check(g, s, cand);
+        int r = guard_check(g, s, cand);
         if (r) { g->tripped = 1; g->reason = r; g->trip_cycle = g->n; }
     }
     *out = g->tripped ? *trusted : *cand;
