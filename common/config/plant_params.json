@@ -1,0 +1,22 @@
+{
+  "_note": "PLACEHOLDER simplified parameters. Not a validated industrial model.",
+  "dt_s": 0.001,
+  "period_s": 0.01,
+  "line_speed_mps": 1.0,
+  "thickness_m": 0.0002,
+  "EA_N": 50000.0,
+  "span_len_m": 1.0,
+  "r_full_m": 0.08,
+  "r_mid_m": 0.05,
+  "r_core_m": 0.03,
+  "J_core": 0.005,
+  "J_mid": 0.005,
+  "density_kgm3": 1000.0,
+  "width_m": 0.5,
+  "friction_Nms": 0.002,
+  "tension_nom_N": 50.0,
+  "ambient_C": 25.0,
+  "heat_W_per_Nm2": 0.5,
+  "thermal_cap_JperK": 200.0,
+  "thermal_res_KperW": 2.0
+}

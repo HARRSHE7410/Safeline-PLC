@@ -1,0 +1,11 @@
+{
+  "_note": "PLACEHOLDER values. Retune after the plant model exists. Units match FRAME_SPEC.md.",
+  "control_period_us": 10000,
+  "timeout_cycles": 3,
+  "tension_setpoint_mN": 50000,
+  "tension_min_mN": 30000,
+  "tension_max_mN": 70000,
+  "torque_max_uNm": 5000000,
+  "torque_rate_max_uNm_per_cycle": 500000,
+  "temperature_max_cdegC": 8000
+}
