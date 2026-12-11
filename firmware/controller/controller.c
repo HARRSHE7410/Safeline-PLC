@@ -24,8 +24,14 @@ void ctrl_step(ctrl_t *c, const sensor_t *s, actuator_t *out) {
     double r1 = r1sq > 0 ? sqrt(r1sq) : 0.0;
     double sp = c->cfg.setpoint_mN;
     /* torque[uNm] = tension[mN] * radius[um] / 1000 */
-    double u1 = pi_axis(c, 0, sp * r1 / 1000.0, sp - s->t_mN[0]);
-    double u3 = pi_axis(c, 1, sp * r3 / 1000.0, sp - s->t_mN[1]);
+    double f1 = sp * r1 / 1000.0, f3 = sp * r3 / 1000.0;
+    if (c->cfg.variant == 1) { f1 = sp * 80000.0 / 1000.0; f3 = sp * 30000.0 / 1000.0; } /* fixed start radii */
+    if (c->cfg.variant == 3) {
+        out->torque_uNm[0] = out->torque_uNm[2] = (int32_t)c->cfg.torque_max_uNm;
+        out->valid = 1; return;
+    }
+    double u1 = pi_axis(c, 0, f1, sp - s->t_mN[0]);
+    double u3 = pi_axis(c, 1, f3, sp - s->t_mN[1]);
     out->torque_uNm[0] = (int32_t)(u1 + 0.5);
     out->torque_uNm[2] = (int32_t)(u3 + 0.5);
     out->valid = 1;

@@ -6,11 +6,11 @@
 #endif
 #include "controller.h"
 int main(int argc, char **argv) {
-    if (argc != 7) { fprintf(stderr, "usage: setpoint torque_max kp ki dt sum_sq\n"); return 2; }
+    if (argc < 7 || argc > 8) { fprintf(stderr, "usage: setpoint torque_max kp ki dt sum_sq\n"); return 2; }
 #ifdef _WIN32
     _setmode(_fileno(stdin), _O_BINARY); _setmode(_fileno(stdout), _O_BINARY);
 #endif
-    ctrl_cfg_t cfg = { atof(argv[1]), atof(argv[2]), atof(argv[3]), atof(argv[4]), atof(argv[5]), atof(argv[6]) };
+    ctrl_cfg_t cfg = { atof(argv[1]), atof(argv[2]), atof(argv[3]), atof(argv[4]), atof(argv[5]), atof(argv[6]), argc == 8 ? atoi(argv[7]) : 0 };
     ctrl_t c; ctrl_init(&c, &cfg);
     uint8_t in[SENSOR_FRAME_LEN], outb[ACT_FRAME_LEN];
     while (fread(in, 1, SENSOR_FRAME_LEN, stdin) == SENSOR_FRAME_LEN) {
