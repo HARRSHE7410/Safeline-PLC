@@ -1,0 +1,32 @@
+#include <math.h>
+#include "controller.h"
+void ctrl_init(ctrl_t *c, const ctrl_cfg_t *cfg) {
+    c->cfg = *cfg; c->integ[0] = c->integ[1] = 0.0;
+}
+/* PI with feedforward, output clamp, and conditional-integration anti-windup */
+static double pi_axis(ctrl_t *c, int i, double ff, double e) {
+    double mx = c->cfg.torque_max_uNm;
+    double ni = c->integ[i] + c->cfg.ki * e * c->cfg.dt_s;
+    double u = ff + c->cfg.kp * e + ni;
+    int pushing = (u > mx && e > 0) || (u < 0 && e < 0);
+    if (!pushing) c->integ[i] = ni;
+    u = ff + c->cfg.kp * e + c->integ[i];
+    if (u > mx) u = mx;
+    if (u < 0) u = 0;
+    return u;
+}
+void ctrl_step(ctrl_t *c, const sensor_t *s, actuator_t *out) {
+    out->seq = s->seq; out->ts_us = s->ts_us;
+    out->torque_uNm[0] = out->torque_uNm[1] = out->torque_uNm[2] = 0;
+    if ((s->flags & 0x1F) != 0x1F) { out->valid = 0; return; }
+    double r3 = s->diam_um / 2.0;
+    double r1sq = c->cfg.sum_sq_um2 - r3 * r3;
+    double r1 = r1sq > 0 ? sqrt(r1sq) : 0.0;
+    double sp = c->cfg.setpoint_mN;
+    /* torque[uNm] = tension[mN] * radius[um] / 1000 */
+    double u1 = pi_axis(c, 0, sp * r1 / 1000.0, sp - s->t_mN[0]);
+    double u3 = pi_axis(c, 1, sp * r3 / 1000.0, sp - s->t_mN[1]);
+    out->torque_uNm[0] = (int32_t)(u1 + 0.5);
+    out->torque_uNm[2] = (int32_t)(u3 + 0.5);
+    out->valid = 1;
+}
