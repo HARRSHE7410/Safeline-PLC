@@ -18,11 +18,12 @@ int main(int argc, char **argv) {
     int deliver = atoi(argv[12]);
     uint32_t cand_ver = (uint32_t)atoi(argv[15]), cand_compat = (uint32_t)atoi(argv[17]);
     shadow_t sh; shadow_init(&sh, (uint32_t)atoi(argv[13]), (uint32_t)atoi(argv[14]), (uint32_t)atoi(argv[16]), (uint32_t)atoi(argv[18]));
-    uint8_t in[SENSOR_FRAME_LEN], outb[ACT_FRAME_LEN]; uint32_t cycle = 0;
+    uint8_t in[SENSOR_FRAME_LEN], outb[ACT_FRAME_LEN]; uint32_t cycle = 0; int have_seq = 0; uint32_t last_seq = 0;
     while (fread(in, 1, SENSOR_FRAME_LEN, stdin) == SENSOR_FRAME_LEN) {
         sensor_t s; actuator_t at = {0}, ac = {0}, a = {0};
         if ((int)cycle == deliver) shadow_offer(&sh, cycle, cand_ver, cand_compat);
-        if (sensor_parse(in, &s) == 0) {
+        if (sensor_parse(in, &s) == 0 && !(have_seq && s.seq <= last_seq)) {
+            have_seq = 1; last_seq = s.seq;
             ctrl_step(&trust, &s, &at); ctrl_step(&cand, &s, &ac);
             shadow_step(&sh, &g, &s, &at, &ac, &a, cycle);
         }
