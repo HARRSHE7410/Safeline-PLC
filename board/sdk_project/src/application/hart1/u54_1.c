@@ -5,6 +5,8 @@
 #include "controller.h"
 #include "guard.h"
 #include "vectors.h"
+#include "sig.h"
+#include "monocypher-ed25519.h"
 
 static void pr(const char *s) { MSS_UART_polled_tx(&g_mss_uart0_lo, (const uint8_t *)s, (uint32_t)strlen(s)); }
 static void prd(uint64_t v) { char b[24]; int i = 23; b[i] = 0; if (!v) b[--i] = '0'; while (v) { b[--i] = (char)('0' + v % 10); v /= 10; } pr(&b[i]); }
@@ -47,6 +49,11 @@ void u54_1(void)
     MSS_UART_init(&g_mss_uart0_lo, MSS_UART_115200_BAUD, MSS_UART_DATA_8_BITS | MSS_UART_NO_PARITY | MSS_UART_ONE_STOP_BIT);
     pr("\r\nSAFELINE replay on hart 1\r\n");
     for (int i = 0; i < VEC_CASES; i++) run_case(&vec_cases[i]);
+    { uint64_t t = cyc(); int ok = crypto_ed25519_check(sig_sig, sig_pk, sig_msg, sizeof sig_msg); t = cyc() - t;
+      static uint8_t bad[sizeof sig_msg]; memcpy(bad, sig_msg, sizeof bad); bad[0] ^= 1;
+      int no = crypto_ed25519_check(sig_sig, sig_pk, bad, sizeof bad);
+      pr("ed25519 1KB: "); pr((ok == 0 && no != 0) ? "PASS" : "FAIL"); pr(" cycles "); prd(t); pr("\r\n"); }
     pr("DONE\r\n");
     while (1u) { }
 }
+
