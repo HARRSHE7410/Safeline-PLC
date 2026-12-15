@@ -7,7 +7,7 @@
 #include "controller.h"
 #include "guard.h"
 int main(int argc, char **argv) {
-    if (argc != 13) {
+    if (argc < 13 || argc > 14) {
         fprintf(stderr, "usage: setpoint tq_max kp ki dt sum_sq variant guard tmin tmax rate tempmax\n");
         return 2;
     }
@@ -19,7 +19,7 @@ int main(int argc, char **argv) {
     ctrl_cfg_t tc = cc; tc.kp = 0.1; tc.ki = 5.0; tc.variant = 0;  /* trusted: fixed gains */
     ctrl_t cand, trust; ctrl_init(&cand, &cc); ctrl_init(&trust, &tc);
     int guard_on = atoi(argv[8]);
-    guard_t g; guard_init(&g, atof(argv[9]), atof(argv[10]), atof(argv[11]), cc.torque_max_uNm, atof(argv[12]));
+    guard_t g; guard_init(&g, atof(argv[9]), atof(argv[10]), atof(argv[11]), cc.torque_max_uNm, atof(argv[12])); g.delay = argc == 14 ? atoi(argv[13]) : 0;
     uint8_t in[SENSOR_FRAME_LEN], outb[ACT_FRAME_LEN];
     while (fread(in, 1, SENSOR_FRAME_LEN, stdin) == SENSOR_FRAME_LEN) {
         sensor_t s; actuator_t at = {0}, ac = {0}, a = {0};

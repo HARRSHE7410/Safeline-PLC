@@ -1,0 +1,13 @@
+variant,setup,out_s,trip_s,reason,Tmin_N,Tmax_N
+trusted,no_guard,0.0,-,-,46.8,52.7
+trusted,guard_same_loop,0.0,-,-,46.8,52.7
+trusted,guard_delayed_1cycle,0.0,-,-,46.8,52.7
+no_diameter_ff,no_guard,56.86,-,-,19.1,111.8
+no_diameter_ff,guard_same_loop,0.08,11.69,tension,34.9,74.1
+no_diameter_ff,guard_delayed_1cycle,0.07,11.69,tension,35.2,73.8
+excess_gain,no_guard,62.27,-,-,0.0,107.7
+excess_gain,guard_same_loop,0.0,0.72,tension,31.9,67.0
+excess_gain,guard_delayed_1cycle,0.0,0.72,tension,32.0,66.3
+saturated,no_guard,79.99,-,-,0.0,225.0
+saturated,guard_same_loop,0.0,0.00,torque rate,46.8,52.7
+saturated,guard_delayed_1cycle,0.98,0.00,torque rate,0.0,111.7

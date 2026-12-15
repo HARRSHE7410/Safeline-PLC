@@ -29,7 +29,8 @@ void guard_select(guard_t *g, const sensor_t *s, const actuator_t *trusted,
     }
     if (!g->tripped) {
         int r = guard_check(g, s, cand);
-        if (r) { g->tripped = 1; g->reason = r; g->trip_cycle = g->n; }
+        if (g->pend) g->tripped = 1;            /* delayed guard: act one cycle after detection */
+        else if (r) { g->reason = r; g->trip_cycle = g->n; if (g->delay) g->pend = 1; else g->tripped = 1; }
     }
     *out = g->tripped ? *trusted : *cand;
     for (int i = 0; i < 3; i++) g->last[i] = out->torque_uNm[i];
