@@ -69,6 +69,7 @@ for name, pkg, last, want in [("genuine update", good, 1, 0),
     print("Scene 3:", lines[-1])
 
 ax.set_title("Scene 3: update security")
-ax.text(0.5, 0.5, "\n".join(lines), transform=ax.transAxes, ha="center", va="center",
-        fontsize=16, bbox=dict(facecolor="white", edgecolor="black"))
+ax.text(0.5, 0.06, "\n".join(lines), transform=ax.transAxes, ha="center", va="bottom",
+        fontsize=12, bbox=dict(facecolor="white", edgecolor="black"))
 plt.show()
+

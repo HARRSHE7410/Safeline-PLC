@@ -28,7 +28,7 @@ static void run_case(const vec_case_t *vc)
         uint64_t t0 = cyc();
         if (sensor_parse(&vec_frames[i * SENSOR_FRAME_LEN], &s) == 0) {
             ctrl_step(&trust, &s, &at); ctrl_step(&cand, &s, &ac);
-            guard_select(&g, &s, &at, &ac, &a);
+            guard_select(&g, &s, &at, &ac, &a); if (!g.tripped) ctrl_track(&trust, &s, &a);
         }
         uint64_t dt = cyc() - t0;
         sum += dt; if (dt > mx) mx = dt; if (dt < mn) mn = dt;
@@ -56,4 +56,5 @@ void u54_1(void)
     pr("DONE\r\n");
     while (1u) { }
 }
+
 
