@@ -1,0 +1,3 @@
+excess_gain     no_guard               out_s 61.96-62.40  Tmax_worst 107.7  trips 0/20
+excess_gain     guard_same_loop        out_s 0.00-0.00  Tmax_worst 70.0  trips 20/20
+excess_gain     guard_delayed_1cycle   out_s 0.00-0.01  Tmax_worst 70.6  trips 20/20

@@ -1,0 +1,3 @@
+no_diameter_ff  no_guard               out_s 56.86-56.86  Tmax_worst 111.8  trips 0/20
+no_diameter_ff  guard_same_loop        out_s 0.00-0.00  Tmax_worst 54.6  trips 20/20
+no_diameter_ff  guard_delayed_1cycle   out_s 0.00-0.00  Tmax_worst 54.5  trips 20/20

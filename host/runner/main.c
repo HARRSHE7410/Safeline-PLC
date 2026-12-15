@@ -25,7 +25,7 @@ int main(int argc, char **argv) {
         sensor_t s; actuator_t at = {0}, ac = {0}, a = {0};
         if (sensor_parse(in, &s) == 0) {
             ctrl_step(&trust, &s, &at); ctrl_step(&cand, &s, &ac);
-            if (guard_on) guard_select(&g, &s, &at, &ac, &a); else a = ac;
+            if (guard_on) { guard_select(&g, &s, &at, &ac, &a); if (!g.tripped && !g.pend) ctrl_track(&trust, &s, &a); } else a = ac;
         }
         actuator_build(&a, outb);
         fwrite(outb, 1, ACT_FRAME_LEN, stdout); fflush(stdout);
@@ -33,3 +33,6 @@ int main(int argc, char **argv) {
     fprintf(stderr, "trip=%d cycle=%u reason=%d\n", g.tripped, g.trip_cycle, g.reason);
     return 0;
 }
+
+
+

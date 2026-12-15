@@ -44,3 +44,16 @@ void ctrl_step(ctrl_t *c, const sensor_t *s, actuator_t *out) {
     out->torque_uNm[2] = (int32_t)(u3 + 0.5);
     out->valid = 1;
 }
+
+/* Bumpless transfer: make the integrator match the torque actually applied (variant 0 only) */
+void ctrl_track(ctrl_t *c, const sensor_t *s, const actuator_t *applied) {
+    if ((s->flags & 0x1F) != 0x1F || !applied->valid) return;
+    double r3 = s->diam_um / 2.0;
+    double r1sq = c->cfg.sum_sq_um2 - r3 * r3;
+    double r1 = r1sq > 0 ? sqrt(r1sq) : 0.0;
+    double sp = c->cfg.setpoint_mN;
+    double ff[2] = { sp * r1 / 1000.0, sp * r3 / 1000.0 };
+    int idx[2] = { 0, 2 };
+    for (int i = 0; i < 2; i++)
+        c->integ[i] = applied->torque_uNm[idx[i]] - ff[i] - c->cfg.kp * (sp - s->t_mN[i]);
+}

@@ -1,0 +1,3 @@
+saturated       no_guard               out_s 79.99-79.99  Tmax_worst 225.0  trips 0/20
+saturated       guard_same_loop        out_s 0.00-0.00  Tmax_worst 54.1  trips 20/20
+saturated       guard_delayed_1cycle   out_s 10.22-10.38  Tmax_worst 224.2  trips 20/20

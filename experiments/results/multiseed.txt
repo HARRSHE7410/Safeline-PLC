@@ -2,11 +2,11 @@ trusted         no_guard               out_s 0.00-0.00  Tmax_worst 54.1  trips 0
 trusted         guard_same_loop        out_s 0.00-0.00  Tmax_worst 54.1  trips 0/20
 trusted         guard_delayed_1cycle   out_s 0.00-0.00  Tmax_worst 54.1  trips 0/20
 no_diameter_ff  no_guard               out_s 56.86-56.86  Tmax_worst 111.8  trips 0/20
-no_diameter_ff  guard_same_loop        out_s 0.02-0.11  Tmax_worst 75.5  trips 20/20
-no_diameter_ff  guard_delayed_1cycle   out_s 0.03-0.11  Tmax_worst 75.3  trips 20/20
+no_diameter_ff  guard_same_loop        out_s 0.00-0.00  Tmax_worst 54.6  trips 20/20
+no_diameter_ff  guard_delayed_1cycle   out_s 0.00-0.00  Tmax_worst 54.5  trips 20/20
 excess_gain     no_guard               out_s 61.96-62.40  Tmax_worst 107.7  trips 0/20
-excess_gain     guard_same_loop        out_s 0.00-0.00  Tmax_worst 67.1  trips 20/20
-excess_gain     guard_delayed_1cycle   out_s 0.00-0.00  Tmax_worst 67.9  trips 20/20
+excess_gain     guard_same_loop        out_s 0.00-0.00  Tmax_worst 70.0  trips 20/20
+excess_gain     guard_delayed_1cycle   out_s 0.00-0.01  Tmax_worst 70.6  trips 20/20
 saturated       no_guard               out_s 79.99-79.99  Tmax_worst 225.0  trips 0/20
 saturated       guard_same_loop        out_s 0.00-0.00  Tmax_worst 54.1  trips 20/20
 saturated       guard_delayed_1cycle   out_s 0.94-1.06  Tmax_worst 111.8  trips 20/20
