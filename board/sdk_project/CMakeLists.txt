@@ -15,7 +15,7 @@ target_sources(${PROJECT_NAME} PUBLIC
 )
 set_source_files_properties(${SL}/codec.c ${SL}/controller.c ${SL}/guard.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/application/hart1/u54_1.c
-        PROPERTIES COMPILE_OPTIONS "-O2;-fno-math-errno")
+        PROPERTIES COMPILE_OPTIONS "-O2;-fno-math-errno;-ffp-contract=off")
 
 target_include_directories(${PROJECT_NAME} PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src/application/

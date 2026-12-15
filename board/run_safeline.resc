@@ -1,0 +1,9 @@
+using sysbus
+mach create
+machine LoadPlatformDescription @platforms/cpus/pic64gx-curiosity.repl
+logLevel 3
+sysbus.mmuart0 CreateFileBackend @C:/Users/DELL/Documents/uart0.log true
+sysbus LoadELF @C:/Users/DELL/Documents/PIC64GX-SDK-Workspace/build/secure_amp_plc.elf
+sysbus SetPCOnAllCores 0x8000000
+emulation RunFor "20"
+quit
