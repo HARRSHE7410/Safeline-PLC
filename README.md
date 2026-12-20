@@ -1,30 +1,46 @@
 # SafeLine-PLC
 
-Live controller updates for a winding-tension line: signed updates, shadow testing, and a safety guard that falls back to a trusted controller. Targets PIC64GX.
+Runtime-assured live controller updates for a simulated roll-to-roll web line.
+Target: Microchip PIC64GX1000 Curiosity Kit. Bare-metal; Linux not yet run.
 
-## Simulation results (20 noise seeds)
-Seconds outside the 30-70 N envelope (peak tension in N):
+## Design
+Signed package (Ed25519, hash, version, compatibility) -> shadow run -> activation at a cycle boundary
+-> guard watches tension/torque and falls back to a trusted controller -> rollback. Simplex-style
+(Sha); not formally verified. Plant parameters are placeholders.
 
-| Candidate controller | No guard | Guard, same loop | Guard, 1 cycle late |
+## Results (laptop simulation, 20 noise seeds, guard trips 10 N inside the 30-70 N envelope)
+| Candidate | Seconds outside envelope | Guard trips | Trip time |
 |---|---|---|---|
-| trusted | 0 (54.1) | 0 (54.1) | 0 (54.1) |
-| no_diameter_ff | 56.86 (111.8) | 0.00 (54.6) | 0.00 (54.5) |
-| excess_gain | 62.0-62.4 (107.7) | 0.00 (70.0) | 0.00-0.01 (70.6) |
-| saturated | 79.99 (225.0) | 0.00 (54.1) | 0.94-1.06 (111.8) |
+| trusted | 0.00 | 0/20 | none |
+| good_candidate | 0.00 | 0/20 | none |
+| no_diameter_ff | 0.00 | 20/20 | 5.32-5.92 s |
+| excess_gain | 0.00 | 20/20 | 0.48-0.82 s |
+| saturated | 0.00 | 20/20 | 0.00 s |
 
-- The trusted controller had 0/20 false guard trips. Every faulty controller tripped the guard on 20/20 seeds.
-- Guard delay matters: one cycle of delay costs about 1 s outside the envelope on the saturated fault.
-- Bumpless transfer (the trusted controller tracks the applied torque while idle) removed the switch-over jolt on the no_diameter_ff fault. For excess_gain it raised the peak slightly (67.1 to 70.0 N).
+Ablation: a divergence rule between candidate and trusted torque changed nothing and was removed.
+Guard timing matters: [FILL: delayed-guard table from guard_delay.py]. This delay is simulated,
+not measured multicore isolation.
 
-## Update security
-Ed25519-signed packages. Tested: valid accepted; tampered payload, tampered header, wrong signer, replayed version, older version, wrong compatibility id and truncated package all rejected.
+## Results (PIC64GX board, bare-metal, cycles not time; clock not yet measured)
+- Replay of two recorded cases matches the PC (hashes 493a66d0, 939b3470). The board replay used the
+  EARLIER guard configuration (5 N margin), not the 10 N laptop table above.
+- Control step on hart 4, n=10,200 per phase: avg / max cycles
+  idle 8766 / 9102; Ed25519 on harts 1+2 9540 / 10221; memcpy hart 3 8623 / 8749; all load 9187 / 9762;
+  idle again 8766 / 8876. One run per phase. memcpy faster than idle and all-load lighter than crypto
+  alone are unexplained.
+- Ed25519 verify of 1 KB: 5,400,829 cycles (about 616 control steps). Load is bare-metal, not Linux.
 
-## PIC64GX firmware
-The controller and guard were cross-compiled for RISC-V. In Renode, replay of 300 recorded frames gives outputs identical to the PC for both test cases, and Ed25519 verification passes on a valid signature and rejects a tampered message.
+## Claim ledger
+| Claim | Evidence | Limit |
+|---|---|---|
+| Code runs on PIC64GX and matches PC | hashes | two replay cases, old guard |
+| Other-core crypto load raised step time ~9% avg, ~12% max | interference table | one run, bare-metal load |
+| Guard prevented envelope violations in these scenarios | 20-seed table | thresholds tuned on same scenarios; two good candidates only |
 
-## Limitations
-- The plant model is a placeholder.
-- The real-time side trusts the Linux-side verifier.
-- No power-loss recovery.
-- Not yet run on the physical board; timing is unmeasured.
-- Linux plus real-time isolation is not yet built.
+## Not done yet
+Linux/AMP; update path (verify, shadow, rollback) on the board; real-time clock and deadline counts;
+power-loss recovery; real sensors. The real-time side trusts the verifier. No claim of novelty,
+safety guarantee, multicore isolation or industrial grade.
+
+## Related work
+Simplex (Sha), Black-Box Simplex, Cetratus, Uptane, MemGuard (interference).
