@@ -1,0 +1,201 @@
+div_cycles,variant,seed,out_s,trip_s,reason,Tmin_N,Tmax_N
+10,trusted,1,0.0,,-,46.8,52.7
+10,trusted,2,0.0,,-,46.4,52.5
+10,trusted,3,0.0,,-,46.9,53.0
+10,trusted,4,0.0,,-,46.6,53.3
+10,trusted,5,0.0,,-,47.4,52.5
+10,trusted,6,0.0,,-,46.7,52.4
+10,trusted,7,0.0,,-,46.4,52.6
+10,trusted,8,0.0,,-,46.4,52.3
+10,trusted,9,0.0,,-,46.7,53.4
+10,trusted,10,0.0,,-,46.4,52.1
+10,trusted,11,0.0,,-,46.1,53.8
+10,trusted,12,0.0,,-,46.4,52.6
+10,trusted,13,0.0,,-,46.1,54.1
+10,trusted,14,0.0,,-,47.0,52.7
+10,trusted,15,0.0,,-,46.8,53.1
+10,trusted,16,0.0,,-,46.8,52.7
+10,trusted,17,0.0,,-,45.9,53.0
+10,trusted,18,0.0,,-,46.6,52.9
+10,trusted,19,0.0,,-,46.7,51.9
+10,trusted,20,0.0,,-,46.8,52.5
+10,good_candidate,1,0.0,,-,46.8,52.6
+10,good_candidate,2,0.0,,-,46.5,52.5
+10,good_candidate,3,0.0,,-,46.9,53.1
+10,good_candidate,4,0.0,,-,46.5,53.4
+10,good_candidate,5,0.0,,-,47.4,52.5
+10,good_candidate,6,0.0,,-,46.7,52.4
+10,good_candidate,7,0.0,,-,46.4,52.7
+10,good_candidate,8,0.0,,-,46.4,52.3
+10,good_candidate,9,0.0,,-,46.6,53.5
+10,good_candidate,10,0.0,,-,46.4,52.2
+10,good_candidate,11,0.0,,-,46.1,53.9
+10,good_candidate,12,0.0,,-,46.4,52.6
+10,good_candidate,13,0.0,,-,45.9,54.3
+10,good_candidate,14,0.0,,-,47.0,52.8
+10,good_candidate,15,0.0,,-,46.8,53.1
+10,good_candidate,16,0.0,,-,46.8,52.7
+10,good_candidate,17,0.0,,-,45.9,53.0
+10,good_candidate,18,0.0,,-,46.6,52.9
+10,good_candidate,19,0.0,,-,46.7,51.9
+10,good_candidate,20,0.0,,-,46.8,52.5
+10,no_diameter_ff,1,0.0,5.72,tension,40.4,53.0
+10,no_diameter_ff,2,0.0,5.54,tension,40.6,52.7
+10,no_diameter_ff,3,0.0,5.54,tension,40.5,53.1
+10,no_diameter_ff,4,0.0,5.72,tension,40.6,53.4
+10,no_diameter_ff,5,0.0,5.32,tension,40.7,53.6
+10,no_diameter_ff,6,0.0,5.37,tension,40.9,52.4
+10,no_diameter_ff,7,0.0,5.6000000000000005,tension,40.5,52.5
+10,no_diameter_ff,8,0.0,5.69,tension,40.5,52.6
+10,no_diameter_ff,9,0.0,5.46,tension,40.8,53.4
+10,no_diameter_ff,10,0.0,5.37,tension,40.7,52.7
+10,no_diameter_ff,11,0.0,5.5200000000000005,tension,40.7,53.8
+10,no_diameter_ff,12,0.0,5.46,tension,40.6,52.8
+10,no_diameter_ff,13,0.0,5.55,tension,40.7,54.1
+10,no_diameter_ff,14,0.0,5.8,tension,40.6,52.7
+10,no_diameter_ff,15,0.0,5.41,tension,41.0,53.1
+10,no_diameter_ff,16,0.0,5.57,tension,40.3,52.9
+10,no_diameter_ff,17,0.0,5.5600000000000005,tension,40.9,53.0
+10,no_diameter_ff,18,0.0,5.55,tension,40.7,52.9
+10,no_diameter_ff,19,0.0,5.79,tension,40.0,52.9
+10,no_diameter_ff,20,0.0,5.92,tension,40.0,52.9
+10,excess_gain,1,0.0,0.6,tension,39.4,61.0
+10,excess_gain,2,0.0,0.63,tension,40.4,60.2
+10,excess_gain,3,0.0,0.6,tension,39.9,61.6
+10,excess_gain,4,0.0,0.56,tension,39.2,61.0
+10,excess_gain,5,0.0,0.78,tension,38.5,62.6
+10,excess_gain,6,0.0,0.56,tension,40.8,59.8
+10,excess_gain,7,0.0,0.5700000000000001,tension,39.4,60.0
+10,excess_gain,8,0.0,0.72,tension,39.0,60.7
+10,excess_gain,9,0.0,0.6,tension,40.1,60.5
+10,excess_gain,10,0.0,0.54,tension,38.7,63.9
+10,excess_gain,11,0.0,0.8200000000000001,tension,38.3,60.4
+10,excess_gain,12,0.0,0.6,tension,39.9,60.8
+10,excess_gain,13,0.0,0.53,tension,40.0,59.2
+10,excess_gain,14,0.0,0.66,tension,39.2,61.7
+10,excess_gain,15,0.0,0.63,tension,37.5,61.5
+10,excess_gain,16,0.0,0.5700000000000001,tension,39.2,59.6
+10,excess_gain,17,0.0,0.48,tension,39.2,63.2
+10,excess_gain,18,0.0,0.6,tension,39.3,60.9
+10,excess_gain,19,0.0,0.63,tension,38.1,60.9
+10,excess_gain,20,0.0,0.59,tension,38.8,60.4
+10,saturated,1,0.0,0.0,torque rate,46.8,52.7
+10,saturated,2,0.0,0.0,torque rate,46.4,52.5
+10,saturated,3,0.0,0.0,torque rate,46.9,53.0
+10,saturated,4,0.0,0.0,torque rate,46.6,53.3
+10,saturated,5,0.0,0.0,torque rate,47.4,52.5
+10,saturated,6,0.0,0.0,torque rate,46.7,52.4
+10,saturated,7,0.0,0.0,torque rate,46.4,52.6
+10,saturated,8,0.0,0.0,torque rate,46.4,52.3
+10,saturated,9,0.0,0.0,torque rate,46.7,53.4
+10,saturated,10,0.0,0.0,torque rate,46.4,52.1
+10,saturated,11,0.0,0.0,torque rate,46.1,53.8
+10,saturated,12,0.0,0.0,torque rate,46.4,52.6
+10,saturated,13,0.0,0.0,torque rate,46.1,54.1
+10,saturated,14,0.0,0.0,torque rate,47.0,52.7
+10,saturated,15,0.0,0.0,torque rate,46.8,53.1
+10,saturated,16,0.0,0.0,torque rate,46.8,52.7
+10,saturated,17,0.0,0.0,torque rate,45.9,53.0
+10,saturated,18,0.0,0.0,torque rate,46.6,52.9
+10,saturated,19,0.0,0.0,torque rate,46.7,51.9
+10,saturated,20,0.0,0.0,torque rate,46.8,52.5
+0,trusted,1,0.0,,-,46.8,52.7
+0,trusted,2,0.0,,-,46.4,52.5
+0,trusted,3,0.0,,-,46.9,53.0
+0,trusted,4,0.0,,-,46.6,53.3
+0,trusted,5,0.0,,-,47.4,52.5
+0,trusted,6,0.0,,-,46.7,52.4
+0,trusted,7,0.0,,-,46.4,52.6
+0,trusted,8,0.0,,-,46.4,52.3
+0,trusted,9,0.0,,-,46.7,53.4
+0,trusted,10,0.0,,-,46.4,52.1
+0,trusted,11,0.0,,-,46.1,53.8
+0,trusted,12,0.0,,-,46.4,52.6
+0,trusted,13,0.0,,-,46.1,54.1
+0,trusted,14,0.0,,-,47.0,52.7
+0,trusted,15,0.0,,-,46.8,53.1
+0,trusted,16,0.0,,-,46.8,52.7
+0,trusted,17,0.0,,-,45.9,53.0
+0,trusted,18,0.0,,-,46.6,52.9
+0,trusted,19,0.0,,-,46.7,51.9
+0,trusted,20,0.0,,-,46.8,52.5
+0,good_candidate,1,0.0,,-,46.8,52.6
+0,good_candidate,2,0.0,,-,46.5,52.5
+0,good_candidate,3,0.0,,-,46.9,53.1
+0,good_candidate,4,0.0,,-,46.5,53.4
+0,good_candidate,5,0.0,,-,47.4,52.5
+0,good_candidate,6,0.0,,-,46.7,52.4
+0,good_candidate,7,0.0,,-,46.4,52.7
+0,good_candidate,8,0.0,,-,46.4,52.3
+0,good_candidate,9,0.0,,-,46.6,53.5
+0,good_candidate,10,0.0,,-,46.4,52.2
+0,good_candidate,11,0.0,,-,46.1,53.9
+0,good_candidate,12,0.0,,-,46.4,52.6
+0,good_candidate,13,0.0,,-,45.9,54.3
+0,good_candidate,14,0.0,,-,47.0,52.8
+0,good_candidate,15,0.0,,-,46.8,53.1
+0,good_candidate,16,0.0,,-,46.8,52.7
+0,good_candidate,17,0.0,,-,45.9,53.0
+0,good_candidate,18,0.0,,-,46.6,52.9
+0,good_candidate,19,0.0,,-,46.7,51.9
+0,good_candidate,20,0.0,,-,46.8,52.5
+0,no_diameter_ff,1,0.0,5.72,tension,40.4,53.0
+0,no_diameter_ff,2,0.0,5.54,tension,40.6,52.7
+0,no_diameter_ff,3,0.0,5.54,tension,40.5,53.1
+0,no_diameter_ff,4,0.0,5.72,tension,40.6,53.4
+0,no_diameter_ff,5,0.0,5.32,tension,40.7,53.6
+0,no_diameter_ff,6,0.0,5.37,tension,40.9,52.4
+0,no_diameter_ff,7,0.0,5.6000000000000005,tension,40.5,52.5
+0,no_diameter_ff,8,0.0,5.69,tension,40.5,52.6
+0,no_diameter_ff,9,0.0,5.46,tension,40.8,53.4
+0,no_diameter_ff,10,0.0,5.37,tension,40.7,52.7
+0,no_diameter_ff,11,0.0,5.5200000000000005,tension,40.7,53.8
+0,no_diameter_ff,12,0.0,5.46,tension,40.6,52.8
+0,no_diameter_ff,13,0.0,5.55,tension,40.7,54.1
+0,no_diameter_ff,14,0.0,5.8,tension,40.6,52.7
+0,no_diameter_ff,15,0.0,5.41,tension,41.0,53.1
+0,no_diameter_ff,16,0.0,5.57,tension,40.3,52.9
+0,no_diameter_ff,17,0.0,5.5600000000000005,tension,40.9,53.0
+0,no_diameter_ff,18,0.0,5.55,tension,40.7,52.9
+0,no_diameter_ff,19,0.0,5.79,tension,40.0,52.9
+0,no_diameter_ff,20,0.0,5.92,tension,40.0,52.9
+0,excess_gain,1,0.0,0.6,tension,39.4,61.0
+0,excess_gain,2,0.0,0.63,tension,40.4,60.2
+0,excess_gain,3,0.0,0.6,tension,39.9,61.6
+0,excess_gain,4,0.0,0.56,tension,39.2,61.0
+0,excess_gain,5,0.0,0.78,tension,38.5,62.6
+0,excess_gain,6,0.0,0.56,tension,40.8,59.8
+0,excess_gain,7,0.0,0.5700000000000001,tension,39.4,60.0
+0,excess_gain,8,0.0,0.72,tension,39.0,60.7
+0,excess_gain,9,0.0,0.6,tension,40.1,60.5
+0,excess_gain,10,0.0,0.54,tension,38.7,63.9
+0,excess_gain,11,0.0,0.8200000000000001,tension,38.3,60.4
+0,excess_gain,12,0.0,0.6,tension,39.9,60.8
+0,excess_gain,13,0.0,0.53,tension,40.0,59.2
+0,excess_gain,14,0.0,0.66,tension,39.2,61.7
+0,excess_gain,15,0.0,0.63,tension,37.5,61.5
+0,excess_gain,16,0.0,0.5700000000000001,tension,39.2,59.6
+0,excess_gain,17,0.0,0.48,tension,39.2,63.2
+0,excess_gain,18,0.0,0.6,tension,39.3,60.9
+0,excess_gain,19,0.0,0.63,tension,38.1,60.9
+0,excess_gain,20,0.0,0.59,tension,38.8,60.4
+0,saturated,1,0.0,0.0,torque rate,46.8,52.7
+0,saturated,2,0.0,0.0,torque rate,46.4,52.5
+0,saturated,3,0.0,0.0,torque rate,46.9,53.0
+0,saturated,4,0.0,0.0,torque rate,46.6,53.3
+0,saturated,5,0.0,0.0,torque rate,47.4,52.5
+0,saturated,6,0.0,0.0,torque rate,46.7,52.4
+0,saturated,7,0.0,0.0,torque rate,46.4,52.6
+0,saturated,8,0.0,0.0,torque rate,46.4,52.3
+0,saturated,9,0.0,0.0,torque rate,46.7,53.4
+0,saturated,10,0.0,0.0,torque rate,46.4,52.1
+0,saturated,11,0.0,0.0,torque rate,46.1,53.8
+0,saturated,12,0.0,0.0,torque rate,46.4,52.6
+0,saturated,13,0.0,0.0,torque rate,46.1,54.1
+0,saturated,14,0.0,0.0,torque rate,47.0,52.7
+0,saturated,15,0.0,0.0,torque rate,46.8,53.1
+0,saturated,16,0.0,0.0,torque rate,46.8,52.7
+0,saturated,17,0.0,0.0,torque rate,45.9,53.0
+0,saturated,18,0.0,0.0,torque rate,46.6,52.9
+0,saturated,19,0.0,0.0,torque rate,46.7,51.9
+0,saturated,20,0.0,0.0,torque rate,46.8,52.5
