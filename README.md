@@ -18,7 +18,7 @@ Signed package (Ed25519, hash, version, compatibility) -> shadow run -> activati
 | saturated | 0.00 | 20/20 | 0.00 s |
 
 Ablation: a divergence rule between candidate and trusted torque changed nothing and was removed.
-Guard timing matters: [FILL: delayed-guard table from guard_delay.py]. This delay is simulated,
+Guard timing matters: with the guard acting one cycle late (simulated, 20 seeds), no_diameter_ff and excess_gain still showed 0.00 s outside the envelope, but the saturated candidate spent 0.94-1.06 s outside it (tension 0.0-111.8 N), versus 0.00 s with the guard acting in the same cycle. This delay is simulated,
 not measured multicore isolation.
 
 ## Results (PIC64GX board, bare-metal, cycles not time; clock not yet measured)
