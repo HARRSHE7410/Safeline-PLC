@@ -28,7 +28,9 @@ not measured multicore isolation.
   idle 8766 / 9102; Ed25519 on harts 1+2 9540 / 10221; memcpy hart 3 8623 / 8749; all load 9187 / 9762;
   idle again 8766 / 8876. One run per phase. memcpy faster than idle and all-load lighter than crypto
   alone are unexplained.
-- Ed25519 verify of 1 KB: 5,400,829 cycles (about 616 control steps). Load is bare-metal, not Linux.
+- Ed25519 verify of 1 KB: 5,400,829 cycles (about 550-620 control steps across two builds). Load is bare-metal, not Linux.
+
+![board interference](experiments/plots/board_interference.png)
 
 ## Claim ledger
 | Claim | Evidence | Limit |
