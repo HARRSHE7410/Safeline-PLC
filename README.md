@@ -44,6 +44,18 @@ Workers on harts 1-3 confirmed by reading mhartid (1, 2, 3). Replay hashes PASS 
 - Earlier oddities (memcpy phase faster than idle, all-load faster than Ed25519 alone) vanish when idle harts are parked.
 - Not explained: a separate program prints `loop ... ticks` lines on a console before ours; its source is unidentified.
 
+## Cycle-paced loop (hart 4, bare-metal, n=1000 steps per row, one run each)
+Slots every P cycles, paced by polling mcycle (not a timer interrupt). Latency = cycles from slot start to step done; late = latency > P.
+| Config | P=6,000,000: latency avg / max, late | P=4,000,000: latency avg / max, late |
+|---|---|---|
+| no load | 8422 / 8602, 0 | 8414 / 8545, 0 |
+| Ed25519 on harts 1+2 | 9357 / 9875, 0 | 9356 / 9873, 0 |
+| inline verify every 250 steps | 26682 / 4,555,990, 0 | 28350 / 4,555,725, 4 |
+- 6,000,000 cycles is 10 ms only if the clock is 600 MHz (unverified).
+- An inline verify delays one step's output by about 4.56M cycles (about 530 normal steps; 76% of a 6M period) and was late on every verify at a 4M period.
+- Verify on other harts: no late steps; worst latency about 15% higher.
+- Not tested: a single core with a preemptive scheduler running verify at low priority.
+
 ## Claim ledger
 | Claim | Evidence | Limit |
 |---|---|---|

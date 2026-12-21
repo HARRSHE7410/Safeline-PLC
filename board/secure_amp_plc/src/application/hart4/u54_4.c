@@ -123,6 +123,52 @@ static void experiment(void)
     }
     stress_set_mask(0);
 }
+static void paced(const char *label, uint64_t P, uint32_t nsteps, uint32_t mask, uint32_t every)
+{
+    ctrl_cfg_t tc = { V_SP, V_TQ, 0.1, 5.0, V_DT, V_S, 0 };
+    ctrl_cfg_t cc = { V_SP, V_TQ, vec_cases[0].kp, vec_cases[0].ki, V_DT, V_S, vec_cases[0].variant };
+    static ctrl_t trust, cand; static guard_t g;
+    stress_set_mask(mask);
+    { uint64_t t = cyc(); while (cyc() - t < 40000000ull) { } }
+    uint64_t next = cyc() + P, sum = 0, mx = 0, late = 0, nv = 0;
+    for (uint32_t k = 0; k < nsteps; k++) {
+        uint32_t i = k % (uint32_t)VEC_N;
+        if (i == 0) { ctrl_init(&trust, &tc); ctrl_init(&cand, &cc); guard_init(&g, V_TMIN, V_TMAX, V_RATE, V_TQ, V_TEMP); }
+        while (cyc() < next) { }
+        sensor_t s; actuator_t at = {0}, ac = {0}, a = {0};
+        if (sensor_parse(&vec_frames[i * SENSOR_FRAME_LEN], &s) == 0) {
+            ctrl_step(&trust, &s, &at); ctrl_step(&cand, &s, &ac);
+            guard_select(&g, &s, &at, &ac, &a); if (!g.tripped) ctrl_track(&trust, &s, &a);
+        }
+        if (every && (k % every) == every - 1u) { g_isink += crypto_ed25519_check(sig_sig, sig_pk, sig_msg, sizeof sig_msg); nv++; }
+        uint64_t lat = cyc() - next;
+        sum += lat; if (lat > mx) mx = lat; if (lat > P) late++;
+        next += P;
+    }
+    stress_set_mask(0);
+    pr("  "); pr(label); pr(": period "); prd(P); pr(" n "); prd(nsteps); pr(" inline verifies "); prd(nv);
+    pr(" latency avg "); prd(sum / nsteps); pr(" max "); prd(mx); pr(" late steps "); prd(late); pr("\r\n");
+}
+static void paced_tests(void)
+{
+    pr("\r\nPACED loop on hart 4 (latency = cycles from slot start to step done; late = latency > period)\r\n");
+    paced("no load            ", 6000000ull, 1000, 0, 0);
+    paced("ed25519 harts1,2   ", 6000000ull, 1000, 3, 0);
+    paced("inline verify /250 ", 6000000ull, 1000, 0, 250);
+    paced("no load            ", 4000000ull, 1000, 0, 0);
+    paced("ed25519 harts1,2   ", 4000000ull, 1000, 3, 0);
+    paced("inline verify /250 ", 4000000ull, 1000, 0, 250);
+    pr("\r\n");
+}
+static void clock_check(void)
+{
+    pr("\r\nCLOCK CHECK: start stopwatch at START, stop at END\r\n");
+    uint64_t t0 = cyc();
+    pr("START\r\n");
+    uint64_t t = cyc(); while (cyc() - t < 30000000000ull) { }
+    uint64_t d = cyc() - t0;
+    pr("END cycles elapsed "); prd(d); pr("\r\n");
+}
 void u54_4(void)
 {
     clear_soft_interrupt();
@@ -137,6 +183,8 @@ void u54_4(void)
       pr("ed25519 1KB: "); pr((ok == 0 && no != 0) ? "PASS" : "FAIL"); pr(" cycles "); prd(t); pr("\r\n"); }
     experiment();
     inline_verify();
+    paced_tests();
+    clock_check();
     pr("DONE\r\n");
     while (1u) { }
 }
