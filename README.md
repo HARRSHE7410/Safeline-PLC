@@ -32,11 +32,23 @@ not measured multicore isolation.
 
 ![board interference](experiments/plots/board_interference.png)
 
+## Board results v2: idle-hart state matters (PIC64GX, hart 4, bare-metal, cycles not time)
+Workers on harts 1-3 confirmed by reading mhartid (1, 2, 3). Replay hashes PASS in every run.
+| Config | runs | idle avg | Ed25519 on harts 1+2: avg / p99 / max | Ed25519 verify | worst inline-verify step |
+|---|---|---|---|---|---|
+| idle harts spinning on a flag | 3 | 8719-8770 | 9476-9545 / 9888-9984 / 10095-10221 | 5.38-5.40 M | 5.38-5.41 M |
+| idle harts parked (wfi) | 2 | 8217-8221 | 9121-9122 / 9472 / 9683-9686 | 4,528,584-4,528,593 | 4,531,757-4,531,859 |
+- Spinning idle harts cost hart 4 about 6-7% step time and made verify about 19% slower. Mechanism not established.
+- Against the parked baseline, Ed25519 on two other harts adds about +11% avg and +14% p99 to hart 4 (against spinning idle harts: about +9% avg).
+- One verify run inline stalls the control step for about 551 normal steps (parked) to 617 (spinning).
+- Earlier oddities (memcpy phase faster than idle, all-load faster than Ed25519 alone) vanish when idle harts are parked.
+- Not explained: a separate program prints `loop ... ticks` lines on a console before ours; its source is unidentified.
+
 ## Claim ledger
 | Claim | Evidence | Limit |
 |---|---|---|
 | Code runs on PIC64GX and matches PC | hashes | two replay cases, old guard |
-| Other-core crypto load raised step time ~9% avg, ~12% max | interference table | one run, bare-metal load |
+| Ed25519 on two other harts raised hart-4 step time about +11% avg, +14% p99 (parked baseline); about +9% avg vs spinning idle harts | 2 parked + 3 spinning runs | cycles not time; bare-metal load; mechanism unproven |
 | Guard prevented envelope violations in these scenarios | 20-seed table | thresholds tuned on same scenarios; two good candidates only |
 
 ## Not done yet
