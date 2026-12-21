@@ -8,6 +8,7 @@
 #include "sig.h"
 #include "monocypher-ed25519.h"
 #include "stress.h"
+#include "shadow.h"
 extern uint64_t stress_hid(int k);
 
 static void pr(const char *s) { MSS_UART_polled_tx(&g_mss_uart0_lo, (const uint8_t *)s, (uint32_t)strlen(s)); }
@@ -169,6 +170,58 @@ static void clock_check(void)
     uint64_t d = cyc() - t0;
     pr("END cycles elapsed "); prd(d); pr("\r\n");
 }
+
+static int shadow_run(int inject_fault)
+{
+    ctrl_cfg_t cfg = { V_SP, V_TQ, 0.1, 5.0, V_DT, V_S, 0 };
+    ctrl_t trusted, candidate;
+    guard_t guard;
+    shadow_t sh;
+    const uint32_t compat = 0x534C0001u;
+
+    ctrl_init(&trusted, &cfg);
+    ctrl_init(&candidate, &cfg);
+    guard_init(&guard, V_TMIN, V_TMAX, V_RATE, V_TQ, V_TEMP);
+    shadow_init(&sh, 10, 20, 1, compat);
+
+    if (shadow_offer(&sh, 0, 2, compat) != 0)
+        return sh.state;
+
+    for (uint32_t i = 0; i < VEC_N; i++) {
+        sensor_t sensor;
+        actuator_t at = {0}, ac = {0}, out = {0};
+
+        if (sensor_parse(&vec_frames[i * SENSOR_FRAME_LEN], &sensor) != 0)
+            continue;
+
+        ctrl_step(&trusted, &sensor, &at);
+        ctrl_step(&candidate, &sensor, &ac);
+
+        if (inject_fault && sh.state == ST_ACTIVE && sh.count >= 5)
+            ac.torque_uNm[0] = (int32_t)V_TQ + 1;
+
+        shadow_step(&sh, &guard, &sensor, &at, &ac, &out, i);
+
+        if (sh.state == ST_COMMITTED || sh.state == ST_ROLLED_BACK ||
+            sh.state == ST_REJECTED)
+            break;
+    }
+    return sh.state;
+}
+
+static void shadow_tests(void)
+{
+    int committed = shadow_run(0);
+    pr("shadow candidate commit: ");
+    pr(committed == ST_COMMITTED ? "PASS" : "FAIL");
+    pr(" state "); prd((uint64_t)committed); pr("\r\n");
+
+    int rollback = shadow_run(1);
+    pr("shadow fault rollback: ");
+    pr(rollback == ST_ROLLED_BACK ? "PASS" : "FAIL");
+    pr(" state "); prd((uint64_t)rollback); pr("\r\n");
+}
+
 void u54_4(void)
 {
     clear_soft_interrupt();
@@ -177,6 +230,7 @@ void u54_4(void)
     MSS_UART_init(&g_mss_uart0_lo, MSS_UART_115200_BAUD, MSS_UART_DATA_8_BITS | MSS_UART_NO_PARITY | MSS_UART_ONE_STOP_BIT);
     { uint64_t h0; __asm__ volatile("csrr %0, mhartid" : "=r"(h0)); pr("\r\nSAFELINE replay on hart "); prd(h0); pr("\r\n"); }
     for (int i = 0; i < VEC_CASES; i++) run_case(&vec_cases[i]);
+    shadow_tests();
     { uint64_t t = cyc(); int ok = crypto_ed25519_check(sig_sig, sig_pk, sig_msg, sizeof sig_msg); t = cyc() - t;
       static uint8_t bad[sizeof sig_msg]; memcpy(bad, sig_msg, sizeof bad); bad[0] ^= 1;
       int no = crypto_ed25519_check(sig_sig, sig_pk, bad, sizeof bad);
