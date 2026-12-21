@@ -8,6 +8,7 @@
 #include "sig.h"
 #include "monocypher-ed25519.h"
 #include "stress.h"
+extern uint64_t stress_hid(int k);
 
 static void pr(const char *s) { MSS_UART_polled_tx(&g_mss_uart0_lo, (const uint8_t *)s, (uint32_t)strlen(s)); }
 static void prd(uint64_t v) { char b[24]; int i = 23; b[i] = 0; if (!v) b[--i] = '0'; while (v) { b[--i] = (char)('0' + v % 10); v /= 10; } pr(&b[i]); }
@@ -110,6 +111,7 @@ static void experiment(void)
         {"idle", 0}, {"ed25519 harts1,2", 3}, {"memcpy hart3", 4}, {"all load", 7}, {"idle again", 0} };
     uint64_t hid; __asm__ volatile("csrr %0, mhartid" : "=r"(hid));
     pr("\r\nINTERFERENCE run on hart "); prd(hid); pr(" (cycles per control step, bins of 32)\r\n");
+    pr("  workers report mhartid: w0 "); prd(stress_hid(0)); pr(" w1 "); prd(stress_hid(1)); pr(" w2 "); prd(stress_hid(2)); pr("  (99 = not started)\r\n");
     stress_set_data(sig_sig, sig_pk, sig_msg, sizeof sig_msg);
     for (unsigned p = 0; p < sizeof ph / sizeof ph[0]; p++) {
         stress_set_mask(ph[p].mask);
@@ -127,7 +129,7 @@ void u54_4(void)
     set_csr(mie, MIP_MSIP);
     (void) mss_config_clk_rst(MSS_PERIPH_MMUART0, (uint8_t) 1, PERIPHERAL_ON);
     MSS_UART_init(&g_mss_uart0_lo, MSS_UART_115200_BAUD, MSS_UART_DATA_8_BITS | MSS_UART_NO_PARITY | MSS_UART_ONE_STOP_BIT);
-    pr("\r\nSAFELINE replay\r\n");
+    { uint64_t h0; __asm__ volatile("csrr %0, mhartid" : "=r"(h0)); pr("\r\nSAFELINE replay on hart "); prd(h0); pr("\r\n"); }
     for (int i = 0; i < VEC_CASES; i++) run_case(&vec_cases[i]);
     { uint64_t t = cyc(); int ok = crypto_ed25519_check(sig_sig, sig_pk, sig_msg, sizeof sig_msg); t = cyc() - t;
       static uint8_t bad[sizeof sig_msg]; memcpy(bad, sig_msg, sizeof bad); bad[0] ^= 1;
