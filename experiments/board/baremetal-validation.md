@@ -1,4 +1,4 @@
-﻿# PIC64GX Bare-metal Validation Report
+# PIC64GX Bare-metal Validation Report
 
 Target: PIC64GX1000 Curiosity Kit
 Execution: bare-metal

@@ -70,3 +70,35 @@ safety guarantee, multicore isolation or industrial grade.
 
 ## Related work
 Simplex (Sha), Black-Box Simplex, Cetratus, Uptane, MemGuard (interference).
+
+## Latest PIC64GX board validation
+
+The latest recorded bare-metal hardware run is documented in
+[the detailed board validation report](experiments/board/baremetal-validation.md).
+
+Confirmed in that run:
+- Nominal and saturated replay hashes matched their expected values.
+- Shadow candidate commit passed (state 3).
+- Shadow fault rollback passed (state 5).
+- A 1 KB Ed25519 test-message verification passed in 4,551,717 cycles.
+- Multicore workload and cycle-paced execution experiments completed.
+
+These results supersede the earlier board benchmark numbers elsewhere in this README.
+The original laptop simulation results above are retained as separate host-side evidence.
+
+The board shadow tests validate the shadow state machine. They do not demonstrate a
+complete signed package being independently authenticated and installed by the board.
+
+## Current implementation scope and limitations
+
+- The plant is simulated; no physical motor, web line or industrial sensor is connected.
+- The board-side Ed25519 test uses a known test message and signature.
+- The host package verifier is not a board-integrated secure update pipeline.
+- The control loop uses `mcycle` polling, not a timer interrupt or RTOS scheduler.
+- Cycle counts are not converted into wall-clock time because the clock frequency
+  has not been independently calibrated.
+- Linux AMP deployment is not implemented.
+- Persistent anti-replay/version storage and power-loss recovery are not implemented.
+- Formal verification and industrial safety certification have not been performed.
+
+This is an experimental embedded-systems prototype, not a production-certified PLC.
