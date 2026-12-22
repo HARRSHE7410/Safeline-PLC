@@ -1,0 +1,9 @@
+SafeLine-PLC PIC64GX Linux validation
+Tue Dec 22 08:47:59 UTC 2026
+Linux ubuntu 6.11.0-8-generic #8.1-Ubuntu SMP PREEMPT_DYNAMIC Tue Oct  1 11:40:56 UTC 2024 riscv64 riscv64 riscv64 GNU/Linux
+/home/ubuntu/safeline-linux/verify_pkg: ELF 64-bit LSB pie executable, UCB RISC-V, RVC, double-float ABI, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-riscv64-lp64d.so.1, BuildID[sha1]=37bf4fa7f1f9d31d10b8878645f52f71c01e0be4, for GNU/Linux 4.15.0, not stripped
+valid: PASS (exit=0, expected=0)
+tampered: PASS (exit=14, expected=14)
+wrong_signer: PASS (exit=15, expected=15)
+replay: PASS (exit=16, expected=16)
+RESULT: 4/4 PASS
