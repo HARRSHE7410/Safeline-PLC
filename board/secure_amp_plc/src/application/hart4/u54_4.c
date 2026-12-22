@@ -9,6 +9,8 @@
 #include "monocypher-ed25519.h"
 #include "stress.h"
 #include "shadow.h"
+#include "update.h"
+#include "pkgs.h"
 extern uint64_t stress_hid(int k);
 
 static void pr(const char *s) { MSS_UART_polled_tx(&g_mss_uart0_lo, (const uint8_t *)s, (uint32_t)strlen(s)); }
@@ -161,6 +163,95 @@ static void paced_tests(void)
     paced("inline verify /250 ", 4000000ull, 1000, 0, 250);
     pr("\r\n");
 }
+/* ---- update path: hart 1 verifies, hart 4 keeps controlling, then shadow / activate / rollback ---- */
+static uint64_t steps_until(volatile uint32_t *flag, uint64_t timeout, uint64_t *mx)
+{
+    ctrl_cfg_t tc = { V_SP, V_TQ, 0.1, 5.0, V_DT, V_S, 0 };
+    ctrl_cfg_t cc = { V_SP, V_TQ, vec_cases[0].kp, vec_cases[0].ki, V_DT, V_S, vec_cases[0].variant };
+    static ctrl_t trust, cand; static guard_t g;
+    uint64_t n = 0, t_end = cyc() + timeout; int i = VEC_N; *mx = 0;
+    while (!*flag && cyc() < t_end) {
+        if (i >= VEC_N) { i = 0; ctrl_init(&trust, &tc); ctrl_init(&cand, &cc); guard_init(&g, V_TMIN, V_TMAX, V_RATE, V_TQ, V_TEMP); }
+        sensor_t s; actuator_t at = {0}, ac = {0}, a = {0};
+        uint64_t t0 = cyc();
+        if (sensor_parse(&vec_frames[i * SENSOR_FRAME_LEN], &s) == 0) {
+            ctrl_step(&trust, &s, &at); ctrl_step(&cand, &s, &ac);
+            guard_select(&g, &s, &at, &ac, &a); if (!g.tripped) ctrl_track(&trust, &s, &a);
+        }
+        uint64_t dt = cyc() - t0; if (dt > *mx) *mx = dt;
+        n++; i++;
+    }
+    return n;
+}
+/* post a package to hart 1 and keep running control steps until it answers; returns verify rc, or -1 if no answer */
+static int upd_request(const uint8_t *pkg, uint32_t n, uint32_t hang, uint64_t timeout, uint64_t *steps, uint64_t *mx, uint64_t *rt)
+{
+    g_upd.pk = upd_pk; g_upd.pkg = pkg; g_upd.n = n; g_upd.compat = 1; g_upd.last_ver = 1; g_upd.hang = hang; g_upd.done = 0;
+    __sync_synchronize(); g_upd.req = 1; __sync_synchronize();
+    uint64_t t0 = cyc();
+    raise_soft_interrupt(1);
+    *steps = steps_until(&g_upd.done, timeout, mx);
+    *rt = cyc() - t0;
+    return g_upd.done ? (int)g_upd.rc : -1;
+}
+/* same loop as host/runner/update_main.c, on the recorded frames */
+static void rt_flow(int variant, double kp, double ki, uint32_t ver, uint32_t compat, uint32_t *hash, shadow_t *sh)
+{
+    ctrl_cfg_t tc = { V_SP, V_TQ, 0.1, 5.0, V_DT, V_S, 0 };
+    ctrl_cfg_t cc = { V_SP, V_TQ, kp, ki, V_DT, V_S, variant };
+    static ctrl_t trust, cand; static guard_t g;
+    ctrl_init(&trust, &tc); ctrl_init(&cand, &cc);
+    guard_init(&g, V_TMIN, V_TMAX, V_RATE, V_TQ, V_TEMP);
+    shadow_init(sh, UD_SHADOW, UD_MONITOR, 1, 1);
+    uint32_t h = 2166136261u, last_seq = 0; int have_seq = 0; uint8_t outb[ACT_FRAME_LEN];
+    for (uint32_t c = 0; c < UD_N; c++) {
+        sensor_t s; actuator_t at = {0}, ac = {0}, a = {0};
+        if (c == UD_DELIVER) shadow_offer(sh, c, ver, compat);
+        if (sensor_parse(&vec_frames[c * SENSOR_FRAME_LEN], &s) == 0 && !(have_seq && s.seq <= last_seq)) {
+            have_seq = 1; last_seq = s.seq;
+            ctrl_step(&trust, &s, &at); ctrl_step(&cand, &s, &ac);
+            shadow_step(sh, &g, &s, &at, &ac, &a, c);
+        }
+        actuator_build(&a, outb); h = fnv(h, outb, ACT_FRAME_LEN);
+    }
+    *hash = h;
+}
+static void update_demo(void)
+{
+    static const char *const STN[] = { "TRUSTED", "SHADOW", "ACTIVE", "COMMITTED", "REJECTED", "ROLLED_BACK" };
+    uint64_t steps, mx, rt; int ok = 0;
+    pr("\r\nUPDATE PATH (recorded frames, open loop; verify on hart 1, control on hart 4)\r\n");
+    stress_set_mask(0);
+    measure("control step before update traffic", &vec_cases[0]);
+    for (int c = 0; c < UPD_CASES; c++) {
+        const upd_case_t *u = &upd_cases[c];
+        int rc = 0, variant = 0; double kp = 0, ki = 0; uint32_t ver, fc;
+        steps = mx = rt = 0;
+        pr("  "); pr(u->name); pr(": ");
+        if (u->direct) {
+            ver = u->pkg[8] | u->pkg[9] << 8 | u->pkg[10] << 16 | (uint32_t)u->pkg[11] << 24; fc = u->pkg[6] | u->pkg[7] << 8;
+            if (upd_parse(u->pkg + 48, u->n - 112u, &variant, &kp, &ki)) rc = 17;
+            pr("verifier bypassed");
+        } else {
+            rc = upd_request(u->pkg, u->n, 0, 2000000000ull, &steps, &mx, &rt);
+            ver = g_upd.ver; fc = g_upd.fc; variant = g_upd.variant; kp = g_upd.kp; ki = g_upd.ki;
+            pr("verify rc "); prd((uint64_t)(int64_t)rc); pr(" in "); prd(rt); pr(" cycles, hart 4 ran ");
+            prd(steps); pr(" control steps meanwhile (worst "); prd(mx); pr(")");
+        }
+        if (rc != 0) { int pass = (rc == u->exp_rc); ok += pass; pr(pass ? "  -> rejected, PASS\r\n" : "  -> rejected, FAIL\r\n"); continue; }
+        uint32_t h; shadow_t sh; rt_flow(variant, kp, ki, ver, fc, &h, &sh);
+        pr("\r\n    events:");
+        for (int i = 0; i < sh.nev; i++) { pr(" "); pr(STN[sh.ev[i].to]); pr("@"); prd(sh.ev[i].cycle); if (sh.ev[i].reason) { pr("(reason "); prd((uint64_t)sh.ev[i].reason); pr(")"); } }
+        int pass = (u->exp_rc == 0 && h == u->exp_hash && sh.state == u->exp_state && sh.nev == u->exp_nev); ok += pass;
+        pr("\r\n    final "); pr(STN[sh.state]); pr(" hash "); prx(h); pr(" expected "); prx(u->exp_hash); pr(pass ? "  PASS\r\n" : "  FAIL\r\n");
+    }
+    pr("  update cases matching the PC runner: "); prd((uint64_t)ok); pr(" of "); prd(UPD_CASES); pr("\r\n");
+    /* containment: the update manager (hart 1) hangs mid-request; hart 4 must keep controlling */
+    int rc = upd_request(pkg_good_candidate, (uint32_t)sizeof pkg_good_candidate, 1, 400000000ull, &steps, &mx, &rt);
+    pr("  hart 1 hang injected: reply "); pr(rc < 0 ? "none" : "received"); pr(" after "); prd(rt); pr(" cycles; hart 4 ran ");
+    prd(steps); pr(" control steps (worst "); prd(mx); pr("); update treated as rejected, trusted controller stays in control\r\n");
+    measure("control step after hart 1 hang   ", &vec_cases[0]);
+}
 static void clock_check(void)
 {
     pr("\r\nCLOCK CHECK: start stopwatch at START, stop at END\r\n");
@@ -239,6 +330,7 @@ void u54_4(void)
     inline_verify();
     paced_tests();
     clock_check();
+    update_demo();
     pr("DONE\r\n");
     while (1u) { }
 }

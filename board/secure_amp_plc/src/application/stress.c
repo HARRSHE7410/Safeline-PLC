@@ -5,6 +5,7 @@
 #include "pic64gx_hal/mss_hal.h"
 #endif
 #include "monocypher-ed25519.h"
+#include "update.h"
 static volatile uint32_t g_mask;
 static const uint8_t *volatile g_sig;
 static const uint8_t *volatile g_pk;
@@ -31,6 +32,7 @@ void stress_worker(int k) {
     set_csr(mie, MIP_MSIP);
 #endif
     for (;;) {
+        if (k == 0) upd_service();   /* hart 1 doubles as the update manager */
         #if STRESS_PARK
         if (!(g_mask & (1u << k))) { __asm__ volatile("wfi"); clear_soft_interrupt(); continue; }
 #else
