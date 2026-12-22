@@ -86,14 +86,21 @@ Confirmed in that run:
 These results supersede the earlier board benchmark numbers elsewhere in this README.
 The original laptop simulation results above are retained as separate host-side evidence.
 
-The board shadow tests validate the shadow state machine. They do not demonstrate a
-complete signed package being independently authenticated and installed by the board.
+The board shadow tests validate the shadow state machine. Package verification on the board is covered in the update-path section below; installing real controller code is not implemented.
+
+## Update path on the board (bare-metal, PIC64GX hart 1 + hart 4)
+A signed package (header, SHA-512 hash, Ed25519 signature, version, compatibility id) is posted to a shared-memory mailbox by hart 4 and verified by hart 1, which answers through the mailbox. Hart 4 keeps running control steps while it waits, then shadow-runs the candidate, activates it, and commits or rejects it. Same checks and codes as `firmware/crypto/verify_pkg.c`. Cycles, not time.
+- 8 of 8 cases matched the PC runner (identical output hashes): good_candidate, excess_gain, no_diameter_ff, saturated, tampered package, wrong signer, replayed version, verifier bypassed.
+- Verify on hart 1: observed 4,476,681 to 4,649,227 cycles. Hart 4 ran about 494 to 513 control steps meanwhile; worst step observed 8,968 cycles.
+- A tampered package is rejected by the hash check in 19,445 cycles.
+- Hang test: hart 1 was made to hang by a software flag. No reply in 400,007,039 cycles; hart 4 ran 46,254 control steps (worst 8,414), kept the trusted controller, and its timing afterwards (avg 8,288, p99 <= 8,384, max 8,396) matched its idle timing.
+- Limits: recorded frames in open loop, so excess_gain and no_diameter_ff commit on the board (the PC runner commits them too); the closed-loop catch is in the laptop simulation only. Packages carry gains and a variant id, not controller code. The signing keys are deterministic demo keys. The hang is injected in software, not a hardware fault. No persistent version storage or power-loss recovery.
 
 ## Current implementation scope and limitations
 
 - The plant is simulated; no physical motor, web line or industrial sensor is connected.
 - The board-side Ed25519 test uses a known test message and signature.
-- The host package verifier is not a board-integrated secure update pipeline.
+- Board-side verification runs for demo packages (hart 1); packages carry gains and a variant id, not controller code.
 - The control loop uses `mcycle` polling, not a timer interrupt or RTOS scheduler.
 - Cycle counts are not converted into wall-clock time because the clock frequency
   has not been independently calibrated.
