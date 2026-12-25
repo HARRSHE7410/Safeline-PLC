@@ -37,6 +37,14 @@ Run from repository root:
 
     python3 ~/safeline-linux/test_verifier.py
 
+## Inspection of the supplied Ubuntu image (verified on the board)
+- Ubuntu 24.10 (Oracular, development branch), kernel 6.11.0-8-generic, riscv64.
+- Linux owns all 4 U54 cores (`nproc` = 4; `lscpu`: 4x sifive,u54-mc).
+- `/sys/class/remoteproc` is empty; `dmesg` shows no remoteproc or rpmsg lines (only `hss-buffer` and `mmode_resv0` reserved memory).
+- So this image cannot run a bare-metal controller beside Linux.
+- Microchip's AMP image (Linux on harts 1-3, program on hart 4) is the intended route; not yet booted.
+- Log: `logs/01-inspection.txt` (dmesg and os-release output only).
+
 ## Limitations
 This validates native Linux compilation and Ed25519 package verification.
 Linux and the real-time controller have NOT yet been demonstrated running

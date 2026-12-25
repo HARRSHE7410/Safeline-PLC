@@ -1,0 +1,13 @@
+$ sudo dmesg | grep -i -E "remoteproc|rpmsg|reserved" | head -30
+[    0.000000] efi:   0x00000a000000-0x00000a03ffff [Reserved    |   |  |  |  |  |  |  |  |  |   |WB|  |  |  ]
+[    0.000000] efi:   0x0000bfc00000-0x0000bfffffff [Reserved    |   |  |  |  |  |  |  |  |  |   |WB|  |  |  ]
+[    0.000000] OF: reserved mem: 0x000000000a000000..0x000000000a03ffff (256 KiB) nomap non-reusable mmode_resv0@a000000
+[    0.000000] Reserved memory: created DMA memory pool at 0x00000000bfc00000, size 4 MiB
+[    0.000000] OF: reserved mem: initialized node hss-buffer@bfc00000, compatible id shared-dma-pool
+[    0.000000] OF: reserved mem: 0x00000000bfc00000..0x00000000bfffffff (4096 KiB) nomap non-reusable hss-buffer@bfc00000
+[    0.000000] cma: Reserved 32 MiB at 0x00000000bc200000 on node -1
+[    0.080151] Memory: 858180K/1048832K available (13377K kernel code, 8839K rwdata, 12288K rodata, 6335K init, 892K bss, 152052K reserved, 32768K cma-reserved)
+$ cat /etc/os-release | head -3
+PRETTY_NAME="Ubuntu Oracular Oriole (development branch)"
+NAME="Ubuntu"
+VERSION_ID="24.10"

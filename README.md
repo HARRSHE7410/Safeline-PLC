@@ -1,7 +1,7 @@
 # SafeLine-PLC
 
 Runtime-assured live controller updates for a simulated roll-to-roll web line.
-Target: Microchip PIC64GX1000 Curiosity Kit. Bare-metal; Linux not yet run.
+Target: Microchip PIC64GX1000 Curiosity Kit. Controller runs bare-metal on hart 4; Linux runs the Ed25519 verifier natively (see `linux/`); Linux and the controller have not yet run together.
 
 ## Design
 Signed package (Ed25519, hash, version, compatibility) -> shadow run -> activation at a cycle boundary
@@ -64,7 +64,7 @@ Slots every P cycles, paced by polling mcycle (not a timer interrupt). Latency =
 | Guard prevented envelope violations in these scenarios | 20-seed table | thresholds tuned on same scenarios; two good candidates only |
 
 ## Not done yet
-Linux/AMP; update path (verify, shadow, rollback) on the board; real-time clock and deadline counts;
+Linux and controller running together (AMP); real-time clock calibration;
 power-loss recovery; real sensors. The real-time side trusts the verifier. No claim of novelty,
 safety guarantee, multicore isolation or industrial grade.
 
